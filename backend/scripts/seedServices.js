@@ -1,6 +1,7 @@
 // Insert demo services into MongoDB for MobFix
-// Usage: set MONGO_URI env var and run `node seedServices.js`
+// Run `npm run seed-services` from the backend directory.
 
+require('dotenv').config();
 const mongoose = require('mongoose');
 const Service = require('../models/Service');
 
