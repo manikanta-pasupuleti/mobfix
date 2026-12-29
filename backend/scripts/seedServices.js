@@ -9,60 +9,66 @@ const sampleServices = [
     title: 'Screen Replacement',
     description: 'Replace cracked or shattered screens with OEM-quality parts.',
     price: 79,
-    currency: 'USD',
-    durationMins: 45,
+    category: 'Screen',
+    platform: 'All',
+    estimatedTime: '45 minutes',
+    warranty: '90 days',
     rating: 4.6,
-    tags: ['screen', 'hardware', 'repair'],
     imageUrl: '/assets/images/screen-replacement.svg'
   },
   {
     title: 'Battery Replacement',
     description: 'Replace aged batteries to restore capacity and battery life.',
     price: 49,
-    currency: 'USD',
-    durationMins: 30,
+    category: 'Battery',
+    platform: 'All',
+    estimatedTime: '30 minutes',
+    warranty: '90 days',
     rating: 4.5,
-    tags: ['battery', 'power'],
     imageUrl: '/assets/images/battery-replacement.svg'
   },
   {
     title: 'Charging Port Repair',
     description: 'Fix loose or damaged charging ports so your device charges reliably.',
     price: 59,
-    currency: 'USD',
-    durationMins: 40,
+    category: 'Charging',
+    platform: 'All',
+    estimatedTime: '40 minutes',
+    warranty: '90 days',
     rating: 4.4,
-    tags: ['charging', 'port', 'hardware'],
     imageUrl: '/assets/images/charging-port-repair.svg'
   },
   {
     title: 'Water Damage Repair',
     description: 'Diagnostic and repair after liquid exposure (success varies).',
     price: 99,
-    currency: 'USD',
-    durationMins: 120,
+    category: 'Other',
+    platform: 'All',
+    estimatedTime: '2 hours',
+    warranty: '30 days',
     rating: 4.0,
-    tags: ['water', 'diagnostic'],
     imageUrl: '/assets/images/water-damage-repair.svg'
   },
   {
     title: 'Camera Repair',
     description: 'Repair or replace faulty front/rear cameras for clear photos.',
     price: 69,
-    currency: 'USD',
-    durationMins: 35,
+    category: 'Camera',
+    platform: 'All',
+    estimatedTime: '35 minutes',
+    warranty: '90 days',
     rating: 4.3,
-    tags: ['camera', 'hardware'],
     imageUrl: '/assets/images/camera-repair.svg'
   },
   {
     title: 'Software Issues',
     description: 'OS reinstall, malware removal, and troubleshooting software bugs.',
     price: 39,
-    currency: 'USD',
-    durationMins: 60,
+    category: 'Software',
+    platform: 'All',
+    estimatedTime: '1 hour',
+    warranty: '30 days',
     rating: 4.2,
-    tags: ['software', 'diagnostic'],
     imageUrl: '/assets/images/software-issues.svg'
   }
 ];
@@ -74,11 +80,9 @@ async function seed() {
     process.exit(1);
   }
 
-  console.log('Connecting to', uri);
-  await mongoose.connect(uri, { useNewUrlParser: true, useUnifiedTopology: true });
-  console.log('Connected.');
-
   try {
+    await mongoose.connect(uri);
+    console.log('Connected to MongoDB.');
     const created = [];
     for (const s of sampleServices) {
       const serviceName = s.title || s.serviceName;
@@ -92,6 +96,12 @@ async function seed() {
         serviceName,
         description: s.description || '',
         price: s.price || 0,
+        category: s.category,
+        platform: s.platform,
+        estimatedTime: s.estimatedTime,
+        warranty: s.warranty,
+        rating: s.rating,
+        imageUrl: s.imageUrl,
       };
       const doc = new Service(payload);
       await doc.save();
@@ -100,10 +110,12 @@ async function seed() {
     }
     console.log('Done. Inserted:', created.length);
   } catch (err) {
-    console.error('Error seeding services:', err);
+    console.error('Error seeding services:', err.message || err);
+    process.exitCode = 1;
   } finally {
-    await mongoose.disconnect();
-    process.exit(0);
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
   }
 }
 
