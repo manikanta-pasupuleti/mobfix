@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { ServicesService } from './services.service';
+import { normalizeServicesResponse, ServicesService } from './services.service';
 import { BookingsService } from './bookings.service';
 
 @Component({
@@ -591,7 +591,8 @@ export class BookServiceComponent implements OnInit {
 
   loadService(id: string) {
     this.servicesService.list().subscribe({
-      next: (services: any[]) => {
+      next: (response: any) => {
+        const services = normalizeServicesResponse(response);
         this.service = services.find(s => s._id === id);
         if (!this.service) {
           this.router.navigate(['/services']);

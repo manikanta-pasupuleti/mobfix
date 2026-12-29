@@ -3,6 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiService } from './core/api.service';
 
+export function normalizeServicesResponse(response: any): any[] {
+  const services = Array.isArray(response) ? response : response?.data;
+  return Array.isArray(services) ? services : [];
+}
+
 @Injectable({ providedIn: 'root' })
 export class ServicesService {
   private http = inject(HttpClient);

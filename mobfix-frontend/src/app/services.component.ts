@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
-import { ServicesService } from './services.service';
+import { normalizeServicesResponse, ServicesService } from './services.service';
 import { BookingsService } from './bookings.service';
 import { getServiceImage } from './service-image';
 
@@ -606,7 +606,7 @@ export class ServicesComponent implements OnInit {
     this.loading = true;
     this.svc.list().subscribe({ 
       next: (res: any) => {
-        const services = Array.isArray(res) ? res : res?.data;
+        const services = normalizeServicesResponse(res);
         this.services = services?.length ? services : this.sampleServices();
         this.filterServices();
         this.loading = false;
