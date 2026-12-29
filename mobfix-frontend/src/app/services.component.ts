@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { ServicesService } from './services.service';
 import { BookingsService } from './bookings.service';
+import { getServiceImage } from './service-image';
 
 @Component({
   selector: 'mf-services',
@@ -104,7 +105,13 @@ import { BookingsService } from './bookings.service';
           </span>
         </div>
         
-        <img class="service-img" [src]="imageFor(s)" [alt]="s.serviceName" loading="lazy" />
+        <img
+          class="service-img"
+          [src]="imageFor(s)"
+          [alt]="s.serviceName"
+          (error)="onImageError($event, s)"
+          loading="lazy"
+        />
         
         <div class="card-body">
           <div class="category-tag">{{ s.category || 'Other' }}</div>
@@ -709,17 +716,14 @@ export class ServicesComponent implements OnInit {
   }
 
   imageFor(s: any) {
-    if (s.imageUrl) return s.imageUrl;
-    const name = (s.serviceName || 'placeholder').toString().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    try {
-      const baseEl = typeof document !== 'undefined' ? document.querySelector('base') : null;
-      const baseHref = baseEl ? (baseEl.getAttribute('href') || '/') : '/';
-      if (baseHref === '/') return 'assets/images/' + (name || 'placeholder') + '.svg';
-      const normalizedBase = baseHref.replace(/(^\/?|\/$)/g, '');
-      return '/' + normalizedBase + '/assets/images/' + (name || 'placeholder') + '.svg';
-    } catch (e) {
-      return 'assets/images/' + (name || 'placeholder') + '.svg';
-    }
+    return getServiceImage(s);
+  }
+
+  onImageError(event: Event, service: any) {
+    const image = event.currentTarget;
+    if (!(image instanceof HTMLImageElement)) return;
+    const fallback = getServiceImage(service, true);
+    if (image.getAttribute('src') !== fallback) image.src = fallback;
   }
 
   sampleServices() {

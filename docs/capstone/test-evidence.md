@@ -11,7 +11,7 @@ availability. The latest verified local run recorded:
 | Frontend | `cd mobfix-frontend; npm test -- --watch=false --browsers=ChromeHeadless` | 2 tests passed |
 | Frontend build | `cd mobfix-frontend; npm run build` | Passed with non-blocking budget warnings |
 | Syntax | Node syntax checks on changed backend files | Passed |
-| Hosted API | `GET https://mobfix-backend.onrender.com/api/services` | Responded with live catalog data |
+| Live deployment | Not currently configured | Repeat smoke tests after redeployment |
 
 ## Current coverage
 

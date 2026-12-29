@@ -2,7 +2,6 @@ services:
   - type: web
     name: mobfix-backend
     runtime: node
-    repo: https://github.com/manikanta-pasupuleti/MobFix.git
     branch: main
     buildCommand: cd backend && npm ci
     startCommand: cd backend && npm start
@@ -38,7 +37,6 @@ services:
   - type: web
     name: mobfix-frontend
     runtime: static
-    repo: https://github.com/manikanta-pasupuleti/MobFix.git
     branch: main
     rootDir: mobfix-frontend
     buildCommand: >-
