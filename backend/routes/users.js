@@ -67,7 +67,13 @@ router.post('/register', validateRegistration, async (req, res) => {
     const hashed = await bcrypt.hash(password, 10);
     const user = await User.create({ name, email, password: hashed, phone });
     const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
-    const welcomeEmail = await sendWelcomeEmail(user);
+    let welcomeEmail;
+    try {
+      welcomeEmail = await sendWelcomeEmail(user);
+    } catch (emailError) {
+      console.error(`[MobFix] Welcome email delivery failed for ${user.email}:`, emailError.message);
+      welcomeEmail = { sent: false, failed: true };
+    }
     res.status(201).json({
       message: 'Registration successful',
       token,

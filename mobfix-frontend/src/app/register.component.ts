@@ -187,6 +187,8 @@ export class RegisterComponent {
         this.message = 'Registration Successful';
         if (res?.welcomeEmail?.sent) {
           this.welcomeEmailNote = 'Welcome email sent to your inbox.';
+        } else if (res?.welcomeEmail?.failed) {
+          this.welcomeEmailNote = 'Your account was created, but the welcome email could not be sent. You can still sign in.';
         } else {
           this.welcomeEmailNote = 'Welcome email will be sent when SMTP is configured.';
         }
